@@ -17,7 +17,7 @@ scores.
 ## Getting Started
 
 Use MATLAB R2023a with Statistics and Machine Learning Toolbox and Parallel
-Computing Toolbox. The original Table 1 reference values are in
+Computing Toolbox. The camera-ready Table 1 results are in
 [`simulation_results.csv`](./simulation_results.csv).
 
 From this directory, set the paths for the libraries you use. Point
