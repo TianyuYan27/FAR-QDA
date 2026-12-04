@@ -16,35 +16,44 @@ scores.
 
 ## Getting Started
 
-Download and extract [`simulation.zip`](./simulation.zip). Use MATLAB R2023a
-with Statistics and Machine Learning Toolbox and Parallel Computing Toolbox.
-Run the following commands from the extracted `simulation/` directory.
+Use MATLAB R2023a with Statistics and Machine Learning Toolbox and Parallel
+Computing Toolbox. The original Table 1 reference values are in
+[`simulation_results.csv`](./simulation_results.csv).
+
+From this directory, set the paths for the libraries you use. Point
+`FLDA_PATH` at the directory containing `fldafit.m`.
 
 ```matlab
-addpath(fullfile(pwd, 'Results_Conference_Paper'));
+setenv('PACE_PATH', '/path/to/PACE_matlab-master');
+setenv('FLDA_PATH', '/path/to/FLDA');
+setenv('FDAM_PATH', '/path/to/fdaM');
+```
+
+Prepare the shared samples first, then run the methods you want to reproduce.
+
+```matlab
 setenv('NREP', '100');
 setenv('SLURM_CPUS_PER_TASK', '4');
 
+simulation_samples(100);
 Simulation_FAR_QDA([], [], 100);
-run(fullfile(pwd, 'Results_Conference_Paper', ...
-    'code_terminal_directPACEQDA_M57.m'));
-run(fullfile(pwd, 'Results_Conference_Paper', ...
-    'code_terminal_fqda_qd_trueJmax_M57.m'));
+run('Simulation_PACE_QDA.m');
+run('Simulation_fQDA_QD.m');
+run('Simulation_FLDA.m');
 ```
 
-The last script runs both fQDA and QD. To run FLDA, first make sure the two
-FLDA dependencies below are in place. Then run `prepare_table1_shared_data(100)`
-followed by `code_terminal_flda_likelihood_trueJmax_M57.m` from
-`Results_Conference_Paper/`.
+For the default settings, every method reads the same cached training and
+test samples. The call `simulation_samples(100)` creates any missing samples in
+`flda_data/` using the original FAR-QDA seeds and observation designs.
+Set `FLDA_DATA_DIR` to reuse a cache at a different path.
 
-The mean misclassification rates and standard deviations for Table 1 are in
-`simulation/verification/Table1_paper_reference.csv`.
+Each driver creates its own results directory beside the scripts.
 
 ## Third-Party Software
 
-- **PACE 2.17 for MATLAB.** FAR-QDA and PACE-QDA use PACE to estimate functional principal component scores. The archive includes PACE under the BSD 3-Clause license, with its original notice in `PACE_matlab-master/release2.17/LICENSE.txt`. Please cite Yao, Müller, and Wang (2005). [PACE project and license](https://www.stat.ucdavis.edu/PACE/download.html) · [PACE paper](https://doi.org/10.1198/016214504000001745)
-- **FLDA for MATLAB.** The FLDA baseline uses Simon Dablemont’s MATLAB implementation of the method by James and Hastie (2001). Download the MATLAB version from Gareth M. James’s research page and place the extracted `FLDA/` directory inside `simulation/`. [Author’s software page](https://www.garethmjames.com/research) · [FLDA paper](https://doi.org/10.1111/1467-9868.00297)
-- **fdaM.** The FLDA implementation uses Jim Ramsay’s MATLAB functional data analysis toolbox to construct spline bases. Download `fdaM.zip` and place the extracted `fdaM/` directory alongside `FLDA/` inside `simulation/`. [McGill MATLAB software archive](https://www.psych.mcgill.ca/misc/fda/downloads/FDAfuns/Matlab/)
+- **PACE 2.17 for MATLAB.** FAR-QDA and PACE-QDA use PACE to estimate functional principal component scores. The upstream package is distributed under the BSD 3-Clause license. Please cite Yao, Müller, and Wang (2005). [PACE project and license](https://www.stat.ucdavis.edu/PACE/download.html) · [PACE paper](https://doi.org/10.1198/016214504000001745)
+- **FLDA for MATLAB.** The FLDA baseline uses Simon Dablemont’s MATLAB implementation of the method by James and Hastie (2001). Download the MATLAB version from Gareth M. James’s research page. [Author’s software page](https://www.garethmjames.com/research) · [FLDA paper](https://doi.org/10.1111/1467-9868.00297)
+- **fdaM.** The FLDA implementation uses Jim Ramsay’s MATLAB functional data analysis toolbox to construct spline bases. [McGill MATLAB software archive](https://www.psych.mcgill.ca/misc/fda/downloads/FDAfuns/Matlab/)
 
 ## Authors
 
