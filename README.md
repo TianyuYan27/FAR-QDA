@@ -45,3 +45,11 @@ The mean misclassification rates and standard deviations for Table 1 are in
 - **PACE 2.17 for MATLAB.** FAR-QDA and PACE-QDA use PACE to estimate functional principal component scores. The archive includes PACE under the BSD 3-Clause license, with its original notice in `PACE_matlab-master/release2.17/LICENSE.txt`. Please cite Yao, Müller, and Wang (2005). [PACE project and license](https://www.stat.ucdavis.edu/PACE/download.html) · [PACE paper](https://doi.org/10.1198/016214504000001745)
 - **FLDA for MATLAB.** The FLDA baseline uses Simon Dablemont’s MATLAB implementation of the method by James and Hastie (2001). Download the MATLAB version from Gareth M. James’s research page and place the extracted `FLDA/` directory inside `simulation/`. [Author’s software page](https://www.garethmjames.com/research) · [FLDA paper](https://doi.org/10.1111/1467-9868.00297)
 - **fdaM.** The FLDA implementation uses Jim Ramsay’s MATLAB functional data analysis toolbox to construct spline bases. Download `fdaM.zip` and place the extracted `fdaM/` directory alongside `FLDA/` inside `simulation/`. [McGill MATLAB software archive](https://www.psych.mcgill.ca/misc/fda/downloads/FDAfuns/Matlab/)
+
+## Authors
+
+- Tianyu Yan
+- Wei Zhang
+- Mingxue Quan
+- Lijia Wang (**Co-corresponding author**)
+- Xinyue Li (**Co-corresponding author**)
