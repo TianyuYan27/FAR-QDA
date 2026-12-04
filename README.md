@@ -57,8 +57,6 @@ Each driver creates its own results directory beside the scripts.
 
 ## Authors
 
-- Tianyu Yan
-- Wei Zhang
-- Mingxue Quan
-- Lijia Wang (**Co-corresponding author**)
-- Xinyue Li (**Co-corresponding author**)
+Tianyu Yan<sup>1</sup>, Wei Zhang<sup>1</sup>, Mingxue Quan<sup>2</sup>, Lijia Wang<sup>1,&#42;</sup>, Xinyue Li<sup>1,&#42;</sup>
+
+\* Co-corresponding authors.
