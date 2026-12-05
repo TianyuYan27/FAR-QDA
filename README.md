@@ -29,23 +29,17 @@ setenv('FLDA_PATH', '/path/to/FLDA');
 setenv('FDAM_PATH', '/path/to/fdaM');
 ```
 
-Prepare the shared samples first, then run the methods you want to reproduce.
+Run the methods you want to reproduce.
 
 ```matlab
 setenv('NREP', '100');
 setenv('SLURM_CPUS_PER_TASK', '4');
 
-simulation_samples(100);
 Simulation_FAR_QDA([], [], 100);
 run('Simulation_PACE_QDA.m');
 run('Simulation_fQDA_QD.m');
 run('Simulation_FLDA.m');
 ```
-
-For the default settings, every method reads the same cached training and
-test samples. The call `simulation_samples(100)` creates any missing samples in
-`flda_data/` using the original FAR-QDA seeds and observation designs.
-Set `FLDA_DATA_DIR` to reuse a cache at a different path.
 
 Each driver creates its own results directory beside the scripts.
 
