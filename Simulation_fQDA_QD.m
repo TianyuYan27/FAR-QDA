@@ -36,7 +36,7 @@ end
 pctRunOnAll warning('off', 'all');
 warning('off', 'all');
 
-n1 = 50; n2 = 50; n = n1 + n2;
+n1 = 50; n2 = 50;
 nTest = 500; nTest1 = nTest / 2;
 sigma2 = 0.01;
 num_grid_points = 50;
@@ -322,11 +322,6 @@ for M_val = all_M_to_run
             MODEL = ACTIVE_MODELS(MODEL_pos);
             md = model_defs{MODEL};
             J_true = md.J;
-            mu_1 = md.mu_1;
-            mu_2 = md.mu_2;
-            Sigma_1 = md.Sigma_1;
-            Sigma_2 = md.Sigma_2;
-            psi = md.psi;
             M = M_val;
             use_shared_samples = ismember(M, [5, 7]) && ismember(MODEL, [5, 8, 9, 12]);
             if m_idx == 1
@@ -381,41 +376,17 @@ for M_val = all_M_to_run
 
             parfor rep = 1:nRep
                 warning('off', 'all');
+                seed_value = rep * 10000 + MODEL * 100 + seed_m_idx * 10 + design_seed_id_bc * 1000;
                 if use_shared_samples
-                    [y_cell, t_cell, true_label, ...
-                        y_cell_test, t_cell_test, test_label] = ...
-                        simulation_samples(MODEL, OBS_DESIGN, M, rep, 'generate');
+                    rng(mod(seed_value + 300000000, 2^32), 'Threefry');
                 else
-                    % Seed from the historical fQDA run.
-                    rng(rep * 10000 + MODEL * 100 + seed_m_idx * 10 + design_seed_id_bc * 1000);
-
-                    true_scores = zeros(n, J_true);
-                    true_label = zeros(n, 1);
-                    for ii = 1:n1
-                        true_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
-                        true_label(ii) = 1;
-                    end
-                    for ii = n1+1:n
-                        true_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
-                        true_label(ii) = 2;
-                    end
-
-                    [y_cell, t_cell] = simulate_sparse_curves(true_scores, psi, design_flag, M, M_prev, ...
-                        sigma2, c_grid_bc, c50_bc, num_grid_points);
-
-                    test_scores = zeros(nTest, J_true);
-                    test_label = zeros(nTest, 1);
-                    for ii = 1:nTest1
-                        test_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
-                        test_label(ii) = 1;
-                    end
-                    for ii = nTest1+1:nTest
-                        test_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
-                        test_label(ii) = 2;
-                    end
-                    [y_cell_test, t_cell_test] = simulate_sparse_curves(test_scores, psi, design_flag, M, M_prev, ...
-                        sigma2, c_grid_bc, c50_bc, num_grid_points);
+                    rng(seed_value);
                 end
+                sample_rng = rng;
+                [y_cell, t_cell, true_label] = generate_curves(md, n1, n2, ...
+                    design_flag, M, M_prev, sigma2, c_grid_bc, c50_bc);
+                [y_cell_test, t_cell_test, test_label] = generate_curves(md, nTest1, nTest1, ...
+                    design_flag, M, M_prev, sigma2, c_grid_bc, c50_bc);
 
                 Jmax_rep = J_true;
                 tmp_Jmax(rep) = Jmax_rep;
@@ -440,14 +411,14 @@ for M_val = all_M_to_run
                 r_fqda = mean(pred_fqda ~= test_label);
                 elapsed_fqda = toc(t_fqda);
 
-                if use_shared_samples
-                    % Regenerate QD's data without changing its validation draws.
-                    qd_rng = rng;
-                    [y_cell, t_cell, true_label, ...
-                        y_cell_test, t_cell_test, test_label] = ...
-                        simulation_samples(MODEL, OBS_DESIGN, M, rep, 'generate');
-                    rng(qd_rng);
-                end
+                % Regenerate QD's samples and preserve its validation stream.
+                qd_rng = rng;
+                rng(sample_rng);
+                [y_cell, t_cell, true_label] = generate_curves(md, n1, n2, ...
+                    design_flag, M, M_prev, sigma2, c_grid_bc, c50_bc);
+                [y_cell_test, t_cell_test, test_label] = generate_curves(md, nTest1, nTest1, ...
+                    design_flag, M, M_prev, sigma2, c_grid_bc, c50_bc);
+                rng(qd_rng);
                 t_qd = tic;
                 if design_flag == 3
                     % In the article's regular-grid setting, use the
@@ -625,6 +596,20 @@ for jj = 1:n_tail
         freq = freq + 1;
     end
 end
+end
+
+function [y, t, labels] = generate_curves(model, n1, n2, design, M, previousM, noiseVariance, grid, c50)
+n = n1 + n2;
+scores = zeros(n, model.J);
+labels = [ones(n1, 1); 2 * ones(n2, 1)];
+for subject = 1:n1
+    scores(subject, :) = mvnrnd(model.mu_1, model.Sigma_1);
+end
+for subject = n1+1:n
+    scores(subject, :) = mvnrnd(model.mu_2, model.Sigma_2);
+end
+[y, t] = simulate_sparse_curves(scores, model.psi, design, M, previousM, ...
+    noiseVariance, grid, c50, numel(grid));
 end
 
 function [y_cell, t_cell] = simulate_sparse_curves(scores, psi, design_flag, M, M_prev, sigma2, c_grid, c50, num_grid_points)

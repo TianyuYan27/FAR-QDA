@@ -263,42 +263,40 @@ for M_val = all_M_to_run
 
             parfor rep = 1:nRep
                 warning('off', 'all');
+                seed_value = rep * 10000 + MODEL * 100 + seed_m_idx * 10 + ...
+                    design_seed_id_bc * 1000 + RANDOM_SEED_OFFSET;
                 if use_shared_samples
-                    [y_cell, t_cell, true_label, ...
-                        y_cell_test, t_cell_test, test_label] = ...
-                        simulation_samples(MODEL, OBS_DESIGN, M, rep, 'generate');
+                    rng(mod(seed_value + 300000000, 2^32), 'Threefry');
                 else
-                    seed_value = rep * 10000 + MODEL * 100 + seed_m_idx * 10 + ...
-                        design_seed_id_bc * 1000 + RANDOM_SEED_OFFSET;
                     rng(mod(seed_value, 2^32));
-
-                    true_scores = zeros(n, J_true);
-                    true_label = zeros(n, 1);
-                    for ii = 1:n1
-                        true_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
-                        true_label(ii) = 1;
-                    end
-                    for ii = n1+1:n
-                        true_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
-                        true_label(ii) = 2;
-                    end
-
-                    [y_cell, t_cell] = simulate_sparse_curves(true_scores, psi, design_flag, M, M_prev, ...
-                        sigma2, c_grid_bc, c50_bc, num_grid_points);
-
-                    test_scores = zeros(nTest, J_true);
-                    test_label = zeros(nTest, 1);
-                    for ii = 1:nTest1
-                        test_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
-                        test_label(ii) = 1;
-                    end
-                    for ii = nTest1+1:nTest
-                        test_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
-                        test_label(ii) = 2;
-                    end
-                    [y_cell_test, t_cell_test] = simulate_sparse_curves(test_scores, psi, design_flag, M, M_prev, ...
-                        sigma2, c_grid_bc, c50_bc, num_grid_points);
                 end
+
+                true_scores = zeros(n, J_true);
+                true_label = zeros(n, 1);
+                for ii = 1:n1
+                    true_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
+                    true_label(ii) = 1;
+                end
+                for ii = n1+1:n
+                    true_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
+                    true_label(ii) = 2;
+                end
+
+                [y_cell, t_cell] = simulate_sparse_curves(true_scores, psi, design_flag, M, M_prev, ...
+                    sigma2, c_grid_bc, c50_bc, num_grid_points);
+
+                test_scores = zeros(nTest, J_true);
+                test_label = zeros(nTest, 1);
+                for ii = 1:nTest1
+                    test_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
+                    test_label(ii) = 1;
+                end
+                for ii = nTest1+1:nTest
+                    test_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
+                    test_label(ii) = 2;
+                end
+                [y_cell_test, t_cell_test] = simulate_sparse_curves(test_scores, psi, design_flag, M, M_prev, ...
+                    sigma2, c_grid_bc, c50_bc, num_grid_points);
 
                 t_proposed = tic;
                 % Pooled PACE followed by full QDA on the natural PACE-score order.
