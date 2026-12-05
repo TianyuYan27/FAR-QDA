@@ -51,7 +51,7 @@ Each driver creates its own results directory beside the scripts.
 
 ## Third-Party Software
 
-- **PACE 2.17 for MATLAB.** FAR-QDA and PACE-QDA use PACE to estimate functional principal component scores. The upstream package is distributed under the BSD 3-Clause license. Please cite Yao, Müller, and Wang (2005). [PACE project and license](https://www.stat.ucdavis.edu/PACE/download.html) · [PACE paper](https://doi.org/10.1198/016214504000001745)
+- **PACE 2.17 for MATLAB.** FAR-QDA and PACE-QDA use PACE to estimate functional principal component scores for sparsely and irregularly observed functional data. PACE is distributed under the BSD 3-Clause License. We acknowledge the original contributions of Yao, Müller, and Wang (2005) in developing the PACE methodology. For software and licensing details, see the [PACE project page](https://www.stat.ucdavis.edu/PACE/download.html) and the [original paper](https://doi.org/10.1198/016214504000001745).
 - **FLDA for MATLAB.** The FLDA baseline uses Simon Dablemont’s MATLAB implementation of the method by James and Hastie (2001). Download the MATLAB version from Gareth M. James’s research page. [Author’s software page](https://www.garethmjames.com/research) · [FLDA paper](https://doi.org/10.1111/1467-9868.00297)
 - **fdaM.** The FLDA implementation uses Jim Ramsay’s MATLAB functional data analysis toolbox to construct spline bases. [McGill MATLAB software archive](https://www.psych.mcgill.ca/misc/fda/downloads/FDAfuns/Matlab/)
 
