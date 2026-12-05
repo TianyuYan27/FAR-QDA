@@ -54,3 +54,7 @@ Each driver creates its own results directory beside the scripts.
 Tianyu Yan<sup>1</sup>, Wei Zhang<sup>1</sup>, Mingxue Quan<sup>2</sup>, Lijia Wang<sup>1,&#42;</sup>, Xinyue Li<sup>1,&#42;</sup>
 
 \* Co-corresponding authors.
+
+## Supplementary Material
+
+The technical supplement, including the simulation settings and proofs of the theoretical results, is available [here](./technical_supplement.pdf).
