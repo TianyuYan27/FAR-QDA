@@ -49,12 +49,12 @@ Each driver creates its own results directory beside the scripts.
 - **FLDA for MATLAB.** The FLDA baseline uses Simon Dablemont’s MATLAB implementation of the method by James and Hastie (2001). Download the MATLAB version from Gareth M. James’s research page. [Author’s software page](https://www.garethmjames.com/research) · [FLDA paper](https://doi.org/10.1111/1467-9868.00297)
 - **fdaM.** The FLDA implementation uses Jim Ramsay’s MATLAB functional data analysis toolbox to construct spline bases. [McGill MATLAB software archive](https://www.psych.mcgill.ca/misc/fda/downloads/FDAfuns/Matlab/)
 
+## Supplementary Material
+
+The technical supplement, including the simulation settings and proofs of the theoretical results, is available [here](./technical_supplement.pdf).
+
 ## Authors
 
 Tianyu Yan<sup>1</sup>, Wei Zhang<sup>1</sup>, Mingxue Quan<sup>2</sup>, Lijia Wang<sup>1,&#42;</sup>, Xinyue Li<sup>1,&#42;</sup>
 
 \* Co-corresponding authors.
-
-## Supplementary Material
-
-The technical supplement, including the simulation settings and proofs of the theoretical results, is available [here](./technical_supplement.pdf).
