@@ -70,6 +70,7 @@ if ~isempty(M_SET_ENV)
 end
 % Table 1 sparse designs for the FLDA baseline.
 DESIGNS = {'regular_sparse', 'random_sparse', 'uniform'};
+ORIGINAL_DESIGNS = {'yao', 'regular_sparse', 'random_sparse', 'uniform'};
 nDesigns = numel(DESIGNS);
 
 model_defs = make_model_defs();
@@ -131,6 +132,9 @@ for M_val = all_M_sorted
         end
         m_idx = find(M_set == M_val);
         if isempty(m_idx), continue; end
+        seed_m_idx = find([5, 7] == M_val, 1);
+        if isempty(seed_m_idx), seed_m_idx = m_idx; end
+        design_seed_id = find(strcmp(ORIGINAL_DESIGNS, OBS_DESIGN), 1);
 
         fprintf('\n  DESIGN = %s\n', OBS_DESIGN);
         for MODEL_pos = 1:nModels
@@ -174,9 +178,34 @@ for M_val = all_M_sorted
                 warning('off', 'all');
                 addpath(genpath(FDAM_PATH), '-begin');
                 addpath(FLDA_PATH, '-begin');
-                [y_cell, t_cell, true_label, ...
-                    y_cell_test, t_cell_test, test_label] = ...
-                    simulation_samples(MODEL, OBS_DESIGN, M, rep);
+                rng(rep * 10000 + MODEL * 100 + seed_m_idx * 10 + design_seed_id * 1000);
+
+                true_scores = zeros(n, J_true);
+                true_label = zeros(n, 1);
+                for ii = 1:n1
+                    true_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
+                    true_label(ii) = 1;
+                end
+                for ii = n1+1:n
+                    true_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
+                    true_label(ii) = 2;
+                end
+
+                [y_cell, t_cell] = simulate_sparse_curves(true_scores, psi, design_flag, M, M_prev, ...
+                    sigma2, c_grid_bc, c50_bc, num_grid_points);
+
+                test_scores = zeros(nTest, J_true);
+                test_label = zeros(nTest, 1);
+                for ii = 1:nTest1
+                    test_scores(ii, :) = mvnrnd(mu_1, Sigma_1); %#ok<PFBNS>
+                    test_label(ii) = 1;
+                end
+                for ii = nTest1+1:nTest
+                    test_scores(ii, :) = mvnrnd(mu_2, Sigma_2);
+                    test_label(ii) = 2;
+                end
+                [y_cell_test, t_cell_test] = simulate_sparse_curves(test_scores, psi, design_flag, M, M_prev, ...
+                    sigma2, c_grid_bc, c50_bc, num_grid_points);
 
                 t_flda = tic;
                 flda_in = build_flda_input(y_cell, t_cell, true_label, 1:n, grid_vec_bc);

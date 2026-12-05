@@ -4,6 +4,7 @@ function [yTrain, tTrain, trainLabels, yTest, tTest, testLabels, seed] = ...
 %   SIMULATION_SAMPLES(NREP) prepares NREP samples per setting and returns
 %   the cache directory. SIMULATION_SAMPLES() prepares 100 samples per setting.
 %   SIMULATION_SAMPLES(MODELID, DESIGNNAME, M, REPETITION) reads one cached sample.
+%   Pass 'generate' as the fifth argument to generate a sample in memory.
 %   Seed and random stream match the July 28 FAR-QDA Table 1 implementation.
 
 persistent definitions
@@ -15,7 +16,10 @@ if nargin <= 1
 end
 narginchk(4, 5);
 if nargin < 5, createIfMissing = false; end
-validateattributes(createIfMissing, {'logical','numeric'}, {'scalar'});
+generateOnly = isequal(createIfMissing, 'generate');
+if ~generateOnly
+    validateattributes(createIfMissing, {'logical','numeric'}, {'scalar'});
+end
 validateattributes(modelID, {'numeric'}, {'scalar','integer'});
 validateattributes(M, {'numeric'}, {'scalar','integer'});
 validateattributes(repetition, {'numeric'}, {'scalar','integer','positive'});
@@ -41,17 +45,21 @@ end
 seed = repetition*10000 + modelID*100 + canonicalMIndex*10 + ...
     designID*1000 + 300000000;
 generatorVersion = 2;
-folder = cache_directory();
-cacheFile = fullfile(folder, sprintf('%s_model%d_M%d_rep%03d.mat', ...
-    lower(designName), modelID, M, repetition));
-if exist(cacheFile, 'file')
+if ~generateOnly
+    folder = cache_directory();
+    cacheFile = fullfile(folder, sprintf('%s_model%d_M%d_rep%03d.mat', ...
+        lower(designName), modelID, M, repetition));
+end
+if ~generateOnly && exist(cacheFile, 'file')
     S = load(cacheFile);
 else
-    if ~createIfMissing
-        error('FLDAData:MissingSample', ...
-            'Sample is missing. Run simulation_samples(NREP) first: %s', cacheFile);
+    if ~generateOnly
+        if ~createIfMissing
+            error('FLDAData:MissingSample', ...
+                'Sample is missing. Run simulation_samples(NREP) first: %s', cacheFile);
+        end
+        if ~isfolder(folder), mkdir(folder); end
     end
-    if ~isfolder(folder), mkdir(folder); end
     if isempty(definitions), definitions = make_target_model_definitions(); end
     model = definitions{modelPosition};
     rng(mod(seed, 2^32), 'Threefry');
@@ -85,6 +93,7 @@ else
     [yTest, tTest] = simulate_sparse_curves( ...
         testScoresTrue, model.Basis, designFlag, M, 0, ...
         noiseVariance, grid, grid);
+    if generateOnly, return; end
     rngStateAfterData = rng;
     tmpFile = [tempname(folder), '.mat'];
     save(tmpFile, 'yTrain', 'tTrain', 'trainLabels', ...

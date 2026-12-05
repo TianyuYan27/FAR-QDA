@@ -40,7 +40,7 @@ function [summaryTable, riskResults] = Simulation_FAR_QDA( ...
 %   Dependencies
 %   ------------
 %   MATLAB Statistics and Machine Learning Toolbox and the complete PACE
-%   MATLAB package are required, along with the shared sample cache.
+%   MATLAB package are required.
 
 scriptDir = fileparts(mfilename('fullpath'));
 if isempty(scriptDir)
@@ -129,7 +129,7 @@ for mPosition = 1:nM
             parfor (repetition = 1:nRep, workerLimit)
                 warning('off', 'all');
                 [yTrain, tTrain, trainingLabels, yTest, tTest, testLabels] = ...
-                    simulation_samples(originalModelId, designName, M, repetition);
+                    simulation_samples(originalModelId, designName, M, repetition, 'generate');
 
                 paceOptions = setOptions( ...
                     'selection_k', jmax, 'maxk', jmax, ...

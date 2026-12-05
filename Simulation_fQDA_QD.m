@@ -384,7 +384,7 @@ for M_val = all_M_to_run
                 if use_shared_samples
                     [y_cell, t_cell, true_label, ...
                         y_cell_test, t_cell_test, test_label] = ...
-                        simulation_samples(MODEL, OBS_DESIGN, M, rep);
+                        simulation_samples(MODEL, OBS_DESIGN, M, rep, 'generate');
                 else
                     % Seed from the historical fQDA run.
                     rng(rep * 10000 + MODEL * 100 + seed_m_idx * 10 + design_seed_id_bc * 1000);
@@ -440,6 +440,14 @@ for M_val = all_M_to_run
                 r_fqda = mean(pred_fqda ~= test_label);
                 elapsed_fqda = toc(t_fqda);
 
+                if use_shared_samples
+                    % Regenerate QD's data without changing its validation draws.
+                    qd_rng = rng;
+                    [y_cell, t_cell, true_label, ...
+                        y_cell_test, t_cell_test, test_label] = ...
+                        simulation_samples(MODEL, OBS_DESIGN, M, rep, 'generate');
+                    rng(qd_rng);
+                end
                 t_qd = tic;
                 if design_flag == 3
                     % In the article's regular-grid setting, use the
