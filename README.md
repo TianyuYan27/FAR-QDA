@@ -1,8 +1,19 @@
-# FAR-QDA Simulation Code
+# FAR-QDA
 
-This repository contains the MATLAB code for the simulation study in Table 1 of
-*Quadratic Discriminant Analysis for Sparse Functional Data with
-Classification-Guided Component Selection*.
+**Quadratic Discriminant Analysis for Sparse Functional Data with Classification-Guided Component Selection**
+
+## Video overview
+
+> [!NOTE]
+> This narrated video was generated using GPT.
+
+**[Watch or download the video (MP4, 1 min 26 s)](./FAR-QDA.mp4?raw=true)**
+
+Can nine glucose readings tell us which group a curve belongs to? Using curves digitized from Figure 1, the video shows how [PACE (Yao et al., 2005)](https://doi.org/10.1198/016214504000001745) estimates component scores. FAR-QDA ranks the components by how well they separate the groups and uses the selected scores for classification.
+
+## Simulation study
+
+The MATLAB scripts reproduce the simulation study in Table 1.
 
 The study covers three sparse observation designs, four data-generating models,
 and two sparsity settings (`M = 5` and `M = 7`), with 100 repetitions per
